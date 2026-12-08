@@ -43,7 +43,7 @@ Với nguồn phát hành công khai, bấm **Kiểm tra cập nhật** ở cu�
 
 Dừng lượt chạy trước khi cập nhật. Tài khoản, phiên đăng nhập, cấu hình và ảnh nền cá nhân được giữ nguyên.
 
-**Kho này hiện là riêng tư.** Đăng nhập GitHub bằng tài khoản có quyền truy cập để tải bản ZIP từ [Releases](https://github.com/xbbz67/edge-rewards/releases). Updater trong app hiện chưa hỗ trợ xác thực kho GitHub riêng tư, nên chưa tải tự động được từ kho này.
+App lấy bản cập nhật từ các release công khai của kho này, không cần đăng nhập GitHub. Người dùng bản cũ chưa có chức năng cập nhật cần tải bản mới một lần từ [Releases](https://github.com/xbbz67/edge-rewards/releases); các lần sau cập nhật ngay trong app.
 
 ## Những điều cần biết
 
