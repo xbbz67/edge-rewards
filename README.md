@@ -24,14 +24,20 @@ App chờ bạn bấm **Bắt đầu** mỗi lần mở. Giữ tệp EXE cùng c
 
 ## Có gì trong app?
 
-- **Quản lý tài khoản:** hiển thị tên/email Microsoft đã nhận diện, thêm, đổi và gỡ hồ sơ khỏi danh sách app.
+- **Quản lý tài khoản:** hiển thị tên/email Microsoft đã nhận diện; thêm, đổi tên, chuyển và gỡ hồ sơ khỏi danh sách app.
 - **Kiểm tra nhiệm vụ:** ưu tiên các streak, sau đó kiểm tra quest và từng task còn thiếu; bỏ qua mục đã được xác nhận hoàn tất.
 - **Tìm kiếm bằng Edge:** gửi tìm kiếm Bing trong trình duyệt, không thao tác Windows Search.
 - **Tự dừng:** khi Bing search đủ hạn mức điểm hôm nay, dừng tìm kiếm bổ sung và tiếp tục quest còn thiếu. Kết thúc lượt kiểm tra thì app tự dừng.
 - **Giao diện linh hoạt:** hỗ trợ cửa sổ nhỏ, phóng to, thay ảnh nền, ô số và công tắc hiện đại.
 - **Báo cáo:** xem tiến độ, nhiệm vụ chưa xác nhận và nhật ký của hồ sơ đang chọn.
 
-## Cập nhật ngay trong app
+## Đổi tên tài khoản
+
+Vào **Đổi tài khoản** → chọn hồ sơ → **Đổi tên** → nhập tên mới → **Lưu tên**.
+
+Tên hồ sơ được lưu ngay, tối đa 60 ký tự và không trùng với hồ sơ khác. Đổi tên giữ nguyên phiên đăng nhập, tên và email Microsoft; không tự mở đăng nhập hoặc chạy nhiệm vụ.
+
+## Cập nhật app
 
 Bấm **Kiểm tra cập nhật** ở cuối thanh bên. Khi có bản mới, xác nhận để app tải, kiểm tra và cài; app sẽ đóng rồi mở lại.
 
@@ -70,11 +76,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1
 Tạo gói phát hành mới, thay số phiên bản bằng phiên bản tiếp theo:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1 -Version 1.0.2 -Repository xbbz67/edge-rewards
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1 -Version 1.0.3 -Repository xbbz67/edge-rewards
 ```
 
-Đính kèm `EdgeRewards-update.zip`, `EdgeRewards-update.zip.sha256` và `latest.json` trong `dist/1.0.2/` vào release ổn định có tag `v1.0.2`. Mỗi lần phát hành cần tăng phiên bản. Gói phát hành loại dữ liệu tài khoản, runtime và các tệp hướng dẫn.
+Đính kèm `EdgeRewards-update.zip`, `EdgeRewards-update.zip.sha256` và `latest.json` trong `dist/1.0.3/` vào release ổn định có tag `v1.0.3`. Mỗi lần phát hành cần tăng phiên bản. Gói phát hành loại dữ liệu tài khoản, runtime và các tệp hướng dẫn.
 
 Font **Be Vietnam Pro** đi kèm [giấy phép SIL Open Font License](assets/fonts/OFL.txt). Nguồn ảnh được ghi tại [assets/README.md](assets/README.md).
 
 </details>
+

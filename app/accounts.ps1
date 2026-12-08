@@ -76,6 +76,102 @@ function Confirm-AccountRemoval($owner, [string]$name) {
     return [Windows.Forms.MessageBox]::Show($owner, $message, 'Xóa tài khoản', 'YesNo', 'Warning', 'Button2') -eq 'Yes'
 }
 
+function Get-RenamedAccountDocument($document, [string]$accountId, [string]$name) {
+    $name = $name.Trim()
+    if (-not $name) { throw 'Tên không được để trống.' }
+    if ($name.Length -gt 60) { throw 'Tên tối đa 60 ký tự.' }
+    if ($name -match '[\p{Cc}]') { throw 'Tên không được chứa ký tự điều khiển hoặc xuống dòng.' }
+    $matchedAccounts = @($document.accounts | Where-Object { $_.id -ceq $accountId })
+    if ($matchedAccounts.Count -ne 1) { throw 'Không tìm thấy hồ sơ cần đổi tên.' }
+    if (@($document.accounts | Where-Object { $_.id -cne $accountId -and ([string]$_.name).Trim() -eq $name }).Count) {
+        throw 'Tên này đã được dùng cho tài khoản khác.'
+    }
+    # Build a separate document so failed writes leave the current list intact.
+    $renamed = $document | ConvertTo-Json -Depth 5 | ConvertFrom-Json
+    @($renamed.accounts | Where-Object { $_.id -ceq $accountId })[0].name = $name
+    return $renamed
+}
+
+function Show-AccountRename($owner, [string]$accountId, $document) {
+    $target = @($document.accounts | Where-Object { $_.id -ceq $accountId })[0]
+    if (-not $target) { return }
+    $entry = New-Object Windows.Forms.Form
+    $entry.Text = 'Đổi tên tài khoản'
+    $entry.ClientSize = New-Object Drawing.Size(480, 280)
+    $entry.AutoSize = $true; $entry.AutoSizeMode = 'GrowAndShrink'
+    $entry.FormBorderStyle = 'FixedDialog'
+    $entry.MinimumSize = New-Object Drawing.Size(($entry.Width-$entry.ClientSize.Width+480),($entry.Height-$entry.ClientSize.Height+280))
+    $entry.StartPosition = 'CenterParent'
+    $entry.MaximizeBox = $false; $entry.MinimizeBox = $false
+    $entry.Font = New-AccountFont 10
+    $entry.BackColor = [Drawing.ColorTranslator]::FromHtml('#172844')
+    $entry.ForeColor = [Drawing.ColorTranslator]::FromHtml('#F1F6FF')
+    if ('EdgeRewards.UI.WindowTheme' -as [type]) {
+        $entry.Add_HandleCreated({param($sender,$eventArgs) [EdgeRewards.UI.WindowTheme]::Apply($sender)})
+    }
+    $body = New-Object Windows.Forms.TableLayoutPanel
+    $body.ColumnCount = 1; $body.AutoSize = $true; $body.Dock = 'Top'
+    $body.Padding = New-Object Windows.Forms.Padding(24)
+    $null = $body.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',100)))
+    $entry.Controls.Add($body)
+    $title = New-Object Windows.Forms.Label
+    $title.Text = 'Đổi tên hồ sơ'; $title.AutoSize = $true; $title.Dock = 'Fill'
+    $title.Font = New-AccountFont 18 $true
+    $title.Margin = New-Object Windows.Forms.Padding(0,0,0,12)
+    $description = New-Object Windows.Forms.Label
+    $description.Text = 'Tên để phân biệt trong app, tối đa 60 ký tự. Tên và email Microsoft được giữ nguyên.'
+    $description.AutoSize = $true; $description.Dock = 'Fill'
+    $description.MaximumSize = New-Object Drawing.Size(432,0)
+    $description.ForeColor = [Drawing.ColorTranslator]::FromHtml('#B2C5DE')
+    $description.Margin = New-Object Windows.Forms.Padding(0,0,0,16)
+    $nameInput = New-Object Windows.Forms.TextBox
+    $nameInput.Name = 'RenameInput'; $nameInput.Text = [string]$target.name; $nameInput.MaxLength = 60
+    $nameInput.Font = New-AccountFont 11; $nameInput.Dock = 'Fill'; $nameInput.BorderStyle = 'None'
+    $nameInput.BackColor = [Drawing.ColorTranslator]::FromHtml('#18324F'); $nameInput.ForeColor = $entry.ForeColor
+    $hostType = 'EdgeRewards.UI.RoundedPanel' -as [type]
+    $nameInputHost = if ($hostType) { New-Object $hostType.FullName } else { New-Object Windows.Forms.Panel }
+    $nameInputHost.Dock = 'Fill'; $nameInputHost.Height = 48
+    $nameInputHost.Padding = New-Object Windows.Forms.Padding(14,12,14,10)
+    if ($hostType) {
+        $nameInputHost.CornerRadius = 14
+        $nameInputHost.SurfaceColor = $nameInput.BackColor
+        $nameInputHost.BorderColor = [Drawing.ColorTranslator]::FromHtml('#426489')
+    } else { $nameInputHost.BackColor = $nameInput.BackColor }
+    $nameInputHost.Controls.Add($nameInput)
+    $nameInputHost.Margin = New-Object Windows.Forms.Padding(0,0,0,8)
+    $errorLabel = New-Object Windows.Forms.Label
+    $errorLabel.Name = 'RenameError'; $errorLabel.AutoSize = $true; $errorLabel.Dock = 'Fill'
+    $errorLabel.MaximumSize = New-Object Drawing.Size(432,0)
+    $errorLabel.ForeColor = [Drawing.ColorTranslator]::FromHtml('#FFB8C9')
+    $errorLabel.Margin = New-Object Windows.Forms.Padding(0,0,0,12)
+    $actions = New-Object Windows.Forms.FlowLayoutPanel
+    $actions.AutoSize = $true; $actions.Dock = 'Fill'; $actions.FlowDirection = 'RightToLeft'
+    $actions.Margin = New-Object Windows.Forms.Padding(0)
+    $save = New-AccountActionButton 'Lưu tên' $true
+    $save.Name = 'RenameSave'; $save.Size = New-Object Drawing.Size(132,42)
+    $cancel = New-AccountActionButton 'Hủy'
+    $cancel.Name = 'RenameCancel'; $cancel.Size = New-Object Drawing.Size(112,42)
+    $cancel.DialogResult = 'Cancel'
+    $actions.Controls.AddRange(@($save,$cancel))
+    foreach ($control in @($title,$description,$nameInputHost,$errorLabel,$actions)) {
+        $row=$body.RowCount; $body.RowCount++
+        $null=$body.RowStyles.Add((New-Object Windows.Forms.RowStyle('AutoSize',0)))
+        $body.Controls.Add($control,0,$row)
+    }
+    $entry.AcceptButton = $save; $entry.CancelButton = $cancel
+    $entry.Add_Shown({$nameInput.Focus(); $nameInput.SelectAll()})
+    $save.Add_Click({
+        try { $renamed = Get-RenamedAccountDocument $document $accountId $nameInput.Text }
+        catch { $errorLabel.Text=$_.Exception.Message; $nameInput.Focus(); return }
+        try { Save-Accounts $renamed }
+        catch { $errorLabel.Text='Không lưu được tên. Hãy thử lại.'; return }
+        $entry.Tag = $renamed; $entry.DialogResult = 'OK'; $entry.Close()
+    })
+    try {
+        if ($entry.ShowDialog($owner) -eq 'OK') { return $entry.Tag }
+    } finally { $entry.Dispose() }
+}
+
 function Show-AccountPicker {
     $picker = New-Object Windows.Forms.Form
     $picker.Text = 'Đổi tài khoản'
@@ -134,9 +230,12 @@ function Show-AccountPicker {
     }
     $picker.Controls.Add($list)
     $add = New-AccountActionButton 'Thêm tài khoản'
-    $add.SetBounds(24, 354, 210, 40)
+    $add.SetBounds(24, 354, 160, 40)
+    $rename = New-AccountActionButton 'Đổi tên'
+    $rename.Name = 'RenameAccount'
+    $rename.SetBounds(196, 354, 112, 40)
     $delete = New-AccountActionButton 'Xóa tài khoản'
-    $delete.SetBounds(246, 354, 210, 40)
+    $delete.SetBounds(320, 354, 136, 40)
     $delete.ForeColor = [Drawing.ColorTranslator]::FromHtml('#FFB8C9')
     $choose = New-AccountActionButton 'Chọn' $true
     $choose.SetBounds(210, 410, 108, 40)
@@ -145,9 +244,27 @@ function Show-AccountPicker {
     $cancel.SetBounds(330, 410, 126, 40)
     $cancel.BackColor = $picker.BackColor
     $cancel.DialogResult = 'Cancel'
-    foreach ($button in @($add, $delete, $choose, $cancel)) { $picker.Controls.Add($button) }
+    foreach ($button in @($add, $rename, $delete, $choose, $cancel)) { $picker.Controls.Add($button) }
     $picker.AcceptButton = $choose
     $picker.CancelButton = $cancel
+    $rename.Add_Click({
+        if ($list.SelectedIndex -lt 0) { return }
+        $index = $list.SelectedIndex
+        $target = $items[$index]
+        $document = [pscustomobject]@{schema_version=1; active=$script:accountId; accounts=@($items.ToArray())}
+        $renamed = Show-AccountRename $picker $target.id $document
+        if (-not $renamed) { return }
+        $script:accounts = $renamed
+        $items.Clear(); $list.Items.Clear()
+        foreach ($item in $renamed.accounts) {
+            $items.Add($item); $null = $list.Items.Add($item.name)
+        }
+        $list.SelectedIndex = $index
+        $current = @($renamed.accounts | Where-Object { $_.id -eq $script:accountId })[0]
+        $accountLabel.Text = $current.name
+        if (Get-Command Update-AccountIdentityDisplay -ErrorAction SilentlyContinue) { Update-AccountIdentityDisplay -ReadSaved }
+        $status.Text = 'Đã đổi tên hồ sơ thành ' + $items[$index].name + '.'
+    })
     $delete.Add_Click({
         if ($list.SelectedIndex -lt 0) { return }
         $index = $list.SelectedIndex
