@@ -37,6 +37,7 @@ if (Test-Path -LiteralPath $iconPath) {
 . (Join-Path $PSScriptRoot 'ui\layout.ps1')
 . (Join-Path $PSScriptRoot 'ui\log-reader.ps1')
 . (Join-Path $PSScriptRoot 'ui\worker-process.ps1')
+. (Join-Path $PSScriptRoot 'ui\account-queue.ps1')
 . (Join-Path $PSScriptRoot 'ui\update-client.ps1')
 
 function Restore-WorkerIdentityDisplay {
@@ -55,7 +56,11 @@ function Show-WorkerStartError([string]$message) {
 }
 
 function Start-Worker([bool]$loginOnly, [bool]$switchAccount = $false) {
-    if ($script:process -and -not $script:process.HasExited) { return }
+    if ($script:process -and -not $script:process.HasExited) { return $false }
+    if($script:accountQueue -and -not $script:accountQueue.Active){
+        $script:accountQueue=$null
+        $queueProgress.Text='Chỉ chạy tài khoản đang chọn.'
+    }
     if ($script:process) { $script:process.Dispose(); $script:process = $null }
     $script:identityConfirmedThisRun = $false
     $script:identityEventThisRun = $null
@@ -72,10 +77,15 @@ function Start-Worker([bool]$loginOnly, [bool]$switchAccount = $false) {
         $log.Clear()
         $python = Join-Path $root '.runtime\python.exe'
         $worker = Join-Path $root 'app\worker.py'
-        $arguments = '-u "{0}" --account {1} --searches {2} --delay {3}' -f $worker, $script:accountId, [int]$searches.Value, [int]$delay.Value
+        $runSearches=[int]$searches.Value; $runDelay=[int]$delay.Value; $continueSearches=$autoStop.Checked
+        if($script:accountQueue -and $script:accountQueue.Active -and -not $loginOnly){
+            $runSearches=$script:accountQueue.Settings.Searches; $runDelay=$script:accountQueue.Settings.Delay
+            $continueSearches=$script:accountQueue.Settings.ContinueSearches
+        }
+        $arguments = '-u "{0}" --account {1} --searches {2} --delay {3}' -f $worker, $script:accountId, $runSearches, $runDelay
         if ($loginOnly) { $arguments += ' --login' }
         if ($switchAccount) { $arguments += ' --switch-account' }
-        if ($autoStop.Checked) { $arguments += ' --continue-searches' } else { $arguments += ' --quests-only' }
+        if ($continueSearches) { $arguments += ' --continue-searches' } else { $arguments += ' --quests-only' }
         $script:process = Start-UiWorkerProcess $python $arguments $root $script:logPath (Join-Path $script:runData 'error.log')
         $run.Enabled = $false
         $login.Enabled = $false
@@ -84,6 +94,7 @@ function Start-Worker([bool]$loginOnly, [bool]$switchAccount = $false) {
         $identityStatus.Text='Đang xác nhận tài khoản trong Edge...'
         $status.Text = if($script:loginOnly){'Đang mở Edge để đăng nhập...'}else{'Đang chạy...'}
         Set-UiState 'running'
+        return $true
     } catch {
         $message = $_.Exception.Message
         Restore-WorkerIdentityDisplay
@@ -94,12 +105,14 @@ function Start-Worker([bool]$loginOnly, [bool]$switchAccount = $false) {
         $changeAccount.Enabled = $true
         Set-UiState 'error'
         $status.Text = 'Không mở được tiến trình chạy. ' + $message
-        Show-WorkerStartError $message
+        if(-not ($script:accountQueue -and $script:accountQueue.Active)){Show-WorkerStartError $message}
+        return $false
     }
 }
-$login.Add_Click({ Start-Worker $true })
-$run.Add_Click({ Start-Worker $false })
+$login.Add_Click({ Start-Worker $true | Out-Null })
+$run.Add_Click({ Start-RequestedRun })
 $changeAccount.Add_Click({
+    Stop-AccountQueue
     if ($script:process -and -not $script:process.HasExited) {
         $script:accountChangePending = $true
         $script:stopRequested = $true
@@ -113,6 +126,7 @@ $changeAccount.Add_Click({
     }
 })
 $stop.Add_Click({
+    Stop-AccountQueue
     $script:stopRequested = $true
     $resume.Enabled = $false
     Set-UiState 'stopping'
@@ -124,6 +138,10 @@ $resume.Add_Click({
     $resume.Enabled = $false
 })
 $folder.Add_Click({
+    if($script:accountQueue -and -not $script:accountQueue.Active -and (Test-Path -LiteralPath $script:accountQueue.ReportPath)){
+        Start-Process explorer.exe -ArgumentList ('/select,"{0}"' -f $script:accountQueue.ReportPath)
+        return
+    }
     New-Item -ItemType Directory -Path $script:accountData -Force | Out-Null
     Start-Process explorer.exe -ArgumentList ('"{0}"' -f $script:accountData)
 })
@@ -172,6 +190,10 @@ function Update-WorkerUi {
         Restore-WorkerIdentityDisplay
         $script:process.Dispose()
         $script:process = $null
+        if($script:accountQueue -and $script:accountQueue.Active){
+            Complete-QueuedAccount $exitCode
+            if($script:process){return}
+        }
         $run.Enabled = $true
         $login.Enabled = $true
         $stop.Enabled = $false
@@ -187,6 +209,7 @@ $timer.Add_Tick({ Update-WorkerUi })
 $form.Add_FormClosing({
     param($sender, $eventArgs)
     if ($script:process -and -not $script:process.HasExited) {
+        Stop-AccountQueue
         $script:stopRequested = $true
         $resume.Enabled = $false
         Set-UiState 'stopping'
@@ -213,7 +236,8 @@ if ($SmokeTest) {
         } finally { $preview.Dispose() }
         $form.Hide()
     }
-    if ($searches.Value -ne 30 -or $delay.Value -ne 15 -or -not $autoStop.Checked) { throw 'Default settings changed unexpectedly.' }
+    if ($searches.Value -ne 30 -or $delay.Value -ne 15 -or -not $autoStop.Checked -or -not $runAllAccounts.Checked) { throw 'Default settings changed unexpectedly.' }
+    if($script:process -or ($script:accountQueue -and $script:accountQueue.Active)){throw 'App started work without a Start click.'}
     Write-Output ('GUI smoke test OK: modern layout; appearance {0}x{1}' -f $appearanceImage.Width, $appearanceImage.Height)
     $form.Dispose()
     if ($windowIcon) { $windowIcon.Dispose() }

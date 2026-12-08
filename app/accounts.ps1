@@ -360,6 +360,6 @@ function Show-AccountPicker {
         if (Get-Command Set-UiState -ErrorAction SilentlyContinue) { Set-UiState 'idle' }
         $status.Text = 'Đã chọn ' + $selected.name + '. Bấm Bắt đầu khi sẵn sàng.'
         $status.Text = 'Mở đăng nhập cho ' + $selected.name + '. App tự lưu phiên khi đăng nhập xong.'
-        Start-Worker $true $true
+        Start-Worker $true $true | Out-Null
     } finally { $picker.Dispose() }
 }

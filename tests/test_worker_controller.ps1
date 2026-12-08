@@ -99,13 +99,13 @@ try{
 
     Reset-ControllerFixture
     $script:identityConfirmedThisRun=$true
-    Start-Worker $true
+    $null=Start-Worker $true
     Assert-Controller ($script:startErrors.Count -eq 1 -and $script:lastUiState -eq 'error') 'Launch failure was not reported.'
     Assert-Controller ($identityStatus.Text -eq 'Saved identity' -and $run.Enabled -and $login.Enabled -and -not $stop.Enabled -and -not $resume.Enabled) 'Launch failure left stale controls/identity.'
 
     Reset-ControllerFixture
     $lock=[IO.File]::Open($script:logPath,'Open','ReadWrite','None')
-    try{Start-Worker $true}finally{$lock.Dispose()}
+    try{$null=Start-Worker $true}finally{$lock.Dispose()}
     Assert-Controller ($script:startErrors.Count -eq 1 -and $script:startAttempts -eq 0 -and $identityStatus.Text -eq 'Saved identity') 'Pre-launch file failure escaped recovery.'
 
     Reset-ControllerFixture

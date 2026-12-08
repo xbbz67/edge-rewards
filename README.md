@@ -25,6 +25,7 @@ App chờ bạn bấm **Bắt đầu** mỗi lần mở. Giữ tệp EXE cùng c
 ## Có gì trong app?
 
 - **Quản lý tài khoản:** hiển thị tên/email Microsoft đã nhận diện; thêm, đổi tên, chuyển và gỡ hồ sơ khỏi danh sách app.
+- **Chạy nhiều tài khoản:** tự chạy lần lượt từng hồ sơ đã lưu, từ đầu danh sách đến cuối, rồi dừng.
 - **Kiểm tra nhiệm vụ:** ưu tiên các streak, sau đó kiểm tra quest và từng task còn thiếu; bỏ qua mục đã được xác nhận hoàn tất.
 - **Tìm kiếm bằng Edge:** gửi tìm kiếm Bing trong trình duyệt, không thao tác Windows Search.
 - **Tự dừng:** khi Bing search đủ hạn mức điểm hôm nay, dừng tìm kiếm bổ sung và tiếp tục quest còn thiếu. Kết thúc lượt kiểm tra thì app tự dừng.
@@ -36,6 +37,16 @@ App chờ bạn bấm **Bắt đầu** mỗi lần mở. Giữ tệp EXE cùng c
 Vào **Đổi tài khoản** → chọn hồ sơ → **Đổi tên** → nhập tên mới → **Lưu tên**.
 
 Tên hồ sơ được lưu ngay, tối đa 60 ký tự và không trùng với hồ sơ khác. Đổi tên giữ nguyên phiên đăng nhập, tên và email Microsoft; không tự mở đăng nhập hoặc chạy nhiệm vụ.
+
+## Chạy lần lượt nhiều tài khoản
+
+1. Vào **Đổi tài khoản**, thêm và đăng nhập từng hồ sơ một lần để lưu phiên riêng.
+2. Bật **Chạy lần lượt tất cả tài khoản** (mặc định đã bật), chọn cài đặt rồi bấm **Bắt đầu**.
+3. App chạy từ tài khoản đầu danh sách đến cuối danh sách, hiển thị tiến độ như **Tài khoản 1/2**, và tự dừng sau tài khoản cuối.
+
+Mỗi tài khoản dùng phiên Edge, hạn mức tìm kiếm, nhật ký và báo cáo riêng. Cài đặt được giữ nguyên cho cả lượt chạy. Tài khoản kết thúc lượt kiểm tra sẽ chuyển sang tài khoản tiếp theo; các nhiệm vụ chưa xác nhận vẫn được ghi là còn thiếu. Tài khoản gặp lỗi chạy được ghi vào báo cáo và danh sách vẫn tiếp tục.
+
+**Dừng** hủy cả danh sách, không tự chạy tài khoản kế tiếp. Nếu cần đăng nhập hoặc xác minh, app chờ bạn xử lý trong Edge rồi tiếp tục. Bỏ công tắc chạy tất cả nếu chỉ muốn chạy tài khoản đang chọn. Sau khi chạy hết, **Báo cáo** mở vị trí báo cáo tổng hợp của danh sách.
 
 ## Cập nhật app
 
@@ -78,11 +89,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1
 Tạo gói phát hành mới, thay số phiên bản bằng phiên bản tiếp theo:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1 -Version 1.0.3 -Repository xbbz67/edge-rewards
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1 -Version 1.0.4 -Repository xbbz67/edge-rewards
 ```
 
-Đính kèm `EdgeRewards-update.zip`, `EdgeRewards-update.zip.sha256` và `latest.json` trong `dist/1.0.3/` vào release ổn định có tag `v1.0.3`. Mỗi lần phát hành cần tăng phiên bản. Gói phát hành loại dữ liệu tài khoản, runtime và các tệp hướng dẫn.
+Đính kèm `EdgeRewards-update.zip`, `EdgeRewards-update.zip.sha256` và `latest.json` trong `dist/1.0.4/` vào release ổn định có tag `v1.0.4`. Mỗi lần phát hành cần tăng phiên bản. Gói phát hành loại dữ liệu tài khoản, runtime và các tệp hướng dẫn.
 
 Font **Be Vietnam Pro** đi kèm [giấy phép SIL Open Font License](assets/fonts/OFL.txt). Nguồn ảnh được ghi tại [assets/README.md](assets/README.md).
 
 </details>
+

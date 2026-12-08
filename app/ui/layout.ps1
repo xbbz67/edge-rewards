@@ -163,6 +163,13 @@ $autoStop=New-Object EdgeRewards.UI.SwitchField
 $autoStop.Text='Làm cả search và quest rồi tự dừng'; $autoStop.Checked=$true; $autoStop.ForeColor=$uiText
 $autoStop.Dock='Fill'; $autoStop.AutoSize=$true; $autoStop.Margin=New-Object Windows.Forms.Padding(0,2,0,18)
 $autoStop.Add_CheckedChanged({$searches.Enabled=$autoStop.Checked}); UiRow $settingsBody $autoStop
+$runAllAccounts=New-Object EdgeRewards.UI.SwitchField
+$runAllAccounts.Text='Chạy lần lượt tất cả tài khoản'; $runAllAccounts.Checked=$true; $runAllAccounts.ForeColor=$uiText
+$runAllAccounts.Dock='Fill'; $runAllAccounts.AutoSize=$true; $runAllAccounts.Margin=New-Object Windows.Forms.Padding(0,0,0,10)
+UiRow $settingsBody $runAllAccounts
+$queueProgress=UiText 'Mỗi tài khoản một lượt. Dừng sẽ hủy cả danh sách.' 9 $false $true
+$queueProgress.UseMnemonic=$false
+UiRow $settingsBody $queueProgress
 $run=UiButton 'Bắt đầu' 168 $true; $run.Dock='Fill'; $run.MinimumSize=New-Object Drawing.Size(0,46)
 $run.Margin=New-Object Windows.Forms.Padding(0,0,0,10); UiRow $settingsBody $run
 $actions=UiFlow
