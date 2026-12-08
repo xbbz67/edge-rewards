@@ -39,9 +39,11 @@ Tên hồ sơ được lưu ngay, tối đa 60 ký tự và không trùng với 
 
 ## Cập nhật app
 
-Bấm **Kiểm tra cập nhật** ở cuối thanh bên. Khi có bản mới, xác nhận để app tải, kiểm tra và cài; app sẽ đóng rồi mở lại.
+Với nguồn phát hành công khai, bấm **Kiểm tra cập nhật** ở cuối thanh bên. Khi có bản mới, xác nhận để app tải, kiểm tra và cài; app sẽ đóng rồi mở lại.
 
-Dừng lượt chạy trước khi cập nhật. Tài khoản, phiên đăng nhập, cấu hình và ảnh nền cá nhân được giữ nguyên. Người dùng bản cũ chưa có chức năng cập nhật cần tải bản này một lần; các lần sau cập nhật trong app.
+Dừng lượt chạy trước khi cập nhật. Tài khoản, phiên đăng nhập, cấu hình và ảnh nền cá nhân được giữ nguyên.
+
+**Kho này hiện là riêng tư.** Đăng nhập GitHub bằng tài khoản có quyền truy cập để tải bản ZIP từ [Releases](https://github.com/xbbz67/edge-rewards/releases). Updater trong app hiện chưa hỗ trợ xác thực kho GitHub riêng tư, nên chưa tải tự động được từ kho này.
 
 ## Những điều cần biết
 
@@ -84,4 +86,3 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.
 Font **Be Vietnam Pro** đi kèm [giấy phép SIL Open Font License](assets/fonts/OFL.txt). Nguồn ảnh được ghi tại [assets/README.md](assets/README.md).
 
 </details>
-
